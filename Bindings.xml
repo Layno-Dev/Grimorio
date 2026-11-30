@@ -1,0 +1,5 @@
+<Bindings>
+  <Binding name="GRIMORIO_TOGGLE" header="GRIMORIO" category="ADDONS">
+    Grimorio.ToggleBook()
+  </Binding>
+</Bindings>

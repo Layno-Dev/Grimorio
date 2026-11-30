@@ -8,7 +8,9 @@ ns.version = (C_AddOns and C_AddOns.GetAddOnMetadata(ADDON, "Version")) or "?"
 ns.locales = ns.locales or {}
 
 local DEFAULTS = {
-  lang = "auto", -- "auto" | "enUS" | "esMX"
+  lang   = "auto",      -- "auto" | "enUS" | "esMX"
+  layout = "LATAM_TKL", -- keyboard drawing (see Layouts/)
+  scale  = 1,           -- book window scale
 }
 
 ---------------------------------------------------------------------------
@@ -67,6 +69,10 @@ end
 ---------------------------------------------------------------------------
 -- Events
 ---------------------------------------------------------------------------
+-- Entry for the game's own keybinding menu (Bindings.xml)
+BINDING_HEADER_GRIMORIO = "Grimorio"
+BINDING_NAME_GRIMORIO_TOGGLE = L.BIND_TOGGLE
+
 local events = CreateFrame("Frame")
 events:RegisterEvent("ADDON_LOADED")
 events:RegisterEvent("PLAYER_REGEN_DISABLED")
@@ -92,6 +98,7 @@ local LANG_ALIASES = {
 
 local function showHelp()
   ns.Print(L.HELP_HEADER)
+  print("  " .. L.HELP_OPEN)
   print("  " .. L.HELP_TEST)
   print("  " .. L.HELP_LANG)
 end
@@ -102,7 +109,9 @@ SlashCmdList.GRIMORIO = function(input)
   local cmd, rest = strtrim(input or ""):match("^(%S*)%s*(.-)$")
   cmd = (cmd or ""):lower()
 
-  if cmd == "test" then
+  if cmd == "" then
+    ns.Book:Toggle()
+  elseif cmd == "test" then
     ns.Probe:Start()
   elseif cmd == "lang" then
     local choice = LANG_ALIASES[(rest or ""):lower()]
