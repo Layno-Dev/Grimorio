@@ -7,7 +7,8 @@ local L = ns.L
 local Keyboard = {}
 ns.Keyboard = Keyboard
 
-local UNIT = 38 -- pixels per key unit (key + gap)
+local UNIT = 44 -- pixels per key unit (key + gap)
+Keyboard.UNIT = UNIT
 local GAP  = 3
 
 -- Border colors per state (traditional WoW palette)
@@ -15,6 +16,7 @@ local COLORS = {
   action   = { 1.00, 0.82, 0.00 }, -- gold: does something you chose
   move     = { 0.35, 0.60, 1.00 }, -- blue: movement / core game function
   wow      = { 0.35, 0.60, 1.00 },
+  empty    = { 0.55, 0.42, 0.15 }, -- dim gold: bound to an action-bar slot that is empty
   free     = { 0.35, 0.35, 0.35 }, -- grey: free
   mod      = { 0.75, 0.62, 0.30 }, -- dim gold: modifier
   modOn    = { 1.00, 0.95, 0.60 },
@@ -24,6 +26,7 @@ local BG = {
   action   = { 0.16, 0.11, 0.02, 0.95 },
   move     = { 0.04, 0.08, 0.16, 0.95 },
   wow      = { 0.04, 0.08, 0.16, 0.95 },
+  empty    = { 0.07, 0.05, 0.02, 0.95 },
   free     = { 0.06, 0.06, 0.06, 0.95 },
   mod      = { 0.10, 0.08, 0.04, 0.95 },
   modOn    = { 0.30, 0.22, 0.05, 0.95 },
@@ -61,7 +64,7 @@ local function createKey(parent, spec, x, y)
   btn.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
   btn.icon:SetAlpha(0.9)
 
-  btn.label = btn:CreateFontString(nil, "OVERLAY", "NumberFontNormalSmall")
+  btn.label = btn:CreateFontString(nil, "OVERLAY", "NumberFontNormal")
   btn.label:SetPoint("TOPLEFT", 4, -3)
   btn.label:SetText(spec.label)
 
@@ -70,7 +73,8 @@ local function createKey(parent, spec, x, y)
   btn.text:SetPoint("BOTTOMRIGHT", -3, 3)
   btn.text:SetJustifyH("CENTER")
   btn.text:SetWordWrap(false)
-  btn.text:SetScale(0.82)
+  btn.text:SetScale(0.85)
+  btn.showText = spec.w >= 1.5 -- 1-unit keys are too narrow: icon + color only, details on hover
 
   btn.selected = btn:CreateTexture(nil, "OVERLAY")
   btn.selected:SetPoint("TOPLEFT", -6, 6)
@@ -110,9 +114,9 @@ function Keyboard:Create(parent, layout)
 end
 
 -- Paints every key for the given layer prefix ("", "SHIFT-", "CTRL-", "ALT-").
--- Returns counts { action = n, wow = n, free = n } for the summary line.
+-- Returns counts { action = n, empty = n, wow = n, free = n } for the summary line.
 function Keyboard:Refresh(layer, prefix, selectedKey)
-  local counts = { action = 0, wow = 0, free = 0 }
+  local counts = { action = 0, empty = 0, wow = 0, free = 0 }
   for _, btn in ipairs(self.keys) do
     local spec = btn.spec
     btn.icon:Hide()
@@ -132,9 +136,17 @@ function Keyboard:Refresh(layer, prefix, selectedKey)
       if info then
         local state = info.category
         paint(btn, state)
-        if info.icon then btn.icon:SetTexture(info.icon); btn.icon:Show() end
-        btn.text:SetText(info.text)
-        counts[state == "action" and "action" or "wow"] = counts[state == "action" and "action" or "wow"] + 1
+        if info.icon then
+          local game = state == "move" or state == "wow"
+          btn.icon:SetTexture(info.icon)
+          btn.icon:SetDesaturated(game)                       -- game functions: muted blue icon
+          if game then btn.icon:SetVertexColor(0.55, 0.7, 1) else btn.icon:SetVertexColor(1, 1, 1) end
+          btn.icon:SetAlpha(game and 0.6 or 0.95)
+          btn.icon:Show()
+        end
+        if btn.showText then btn.text:SetText(info.text) end
+        local bucket = (state == "move" or state == "wow") and "wow" or state
+        counts[bucket] = counts[bucket] + 1
       else
         paint(btn, "free")
         counts.free = counts.free + 1

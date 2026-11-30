@@ -33,6 +33,44 @@ local MOVEMENT = {
   MOVEANDSTEER = true, SITORSTAND = true, PITCHUP = true, PITCHDOWN = true,
 }
 
+-- Classic-era icons for common game functions, so blue keys aren't blank.
+-- Exact names first, then patterns (checked in order).
+local FUNC_ICONS = {
+  MOVEFORWARD = "Ability_Rogue_Sprint", MOVEBACKWARD = "Ability_Rogue_Sprint",
+  STRAFELEFT = "Ability_Rogue_Sprint", STRAFERIGHT = "Ability_Rogue_Sprint",
+  TURNLEFT = "Ability_Rogue_Sprint", TURNRIGHT = "Ability_Rogue_Sprint",
+  TOGGLEAUTORUN = "Ability_Rogue_Sprint", MOVEANDSTEER = "Ability_Rogue_Sprint",
+  PITCHUP = "Ability_Rogue_Sprint", PITCHDOWN = "Ability_Rogue_Sprint",
+  JUMP = "Ability_Rogue_FeignDeath", SITORSTAND = "Spell_Nature_Sleep",
+  TOGGLESHEATH = "INV_Sword_04", ATTACKTARGET = "Ability_SteelMelee",
+  TOGGLEAUTOATTACK = "Ability_SteelMelee",
+  TARGETNEARESTENEMY = "Ability_Hunter_SniperShot", TARGETLASTHOSTILE = "Ability_Hunter_SniperShot",
+  TARGETSELF = "Spell_Holy_Renew", INTERACTTARGET = "INV_Misc_Gear_01",
+  TOGGLEWORLDMAP = "INV_Misc_Map_01", TOGGLEBACKPACK = "INV_Misc_Bag_08", OPENALLBAGS = "INV_Misc_Bag_08",
+  TOGGLESPELLBOOK = "INV_Misc_Book_11", TOGGLETALENTS = "Ability_Marksmanship",
+  TOGGLEQUESTLOG = "INV_Misc_Note_01", TOGGLESOCIAL = "INV_Letter_15", TOGGLEGUILDTAB = "INV_Shirt_GuildTabard_01",
+  TOGGLEPROFESSIONBOOK = "Trade_BlackSmithing", TOGGLEGROUPFINDER = "INV_Misc_GroupLooking",
+  SCREENSHOT = "INV_Misc_Spyglass_02", TOGGLEGAMEMENU = "INV_Misc_Gear_02",
+  OPENCHAT = "INV_Letter_02", OPENCHATSLASH = "INV_Letter_02", REPLY = "INV_Letter_02",
+  PREVVIEW = "INV_Misc_Spyglass_03", NEXTVIEW = "INV_Misc_Spyglass_03",
+}
+local FUNC_PATTERNS = {
+  { "^TOGGLEBAG%d",         "INV_Misc_Bag_08" },
+  { "^TARGETPARTYMEMBER%d", "Spell_Holy_Renew" },
+  { "^TOGGLECHARACTER",     "INV_Chest_Cloth_17" },
+  { "^CHAT",                "INV_Letter_02" },
+  { "^CAMERA",              "INV_Misc_Spyglass_03" },
+}
+local function functionIcon(action)
+  local name = FUNC_ICONS[action]
+  if not name then
+    for _, p in ipairs(FUNC_PATTERNS) do
+      if action:match(p[1]) then name = p[2]; break end
+    end
+  end
+  return name and ("Interface\\Icons\\" .. name)
+end
+
 local function bindingName(action)
   local name = GetBindingName and GetBindingName(action)
   if not name or name == action then name = _G["BINDING_NAME_" .. action] end
@@ -59,7 +97,8 @@ local function describeSlot(slot)
 end
 
 -- Returns nil for an empty action, otherwise a table:
---   category: "action" (spell/item/macro/bar slot) | "move" | "wow" (other game function)
+--   category: "action" (spell/item/macro/bar slot) | "empty" (bar slot with nothing in it)
+--             | "move" | "wow" (other game function)
 --   text:     short name to print on the key
 --   icon:     texture (may be nil)
 --   source:   longer description for the details page / tooltip
@@ -74,7 +113,7 @@ function Actions.Describe(action)
     local kind, name, icon = describeSlot(slot)
     local source = L.SOURCE_BAR:format(bar[2], tonumber(n))
     if not kind then
-      return { category = "action", text = L.EMPTY_SLOT, source = source, empty = true }
+      return { category = "empty", text = L.EMPTY_SLOT, source = source }
     end
     return { category = "action", text = name or bindingName(action), icon = icon, source = source }
   end
@@ -97,6 +136,7 @@ function Actions.Describe(action)
   return {
     category = MOVEMENT[action] and "move" or "wow",
     text = bindingName(action),
+    icon = functionIcon(action),
     source = L.SOURCE_WOW,
   }
 end

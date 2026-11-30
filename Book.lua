@@ -125,7 +125,8 @@ local function showPage()
     page.icon:SetTexture(info.icon or "Interface\\Icons\\INV_Misc_QuestionMark")
     page.name:SetText(info.text)
     page.source:SetText(info.source or "")
-    page.body:SetText(info.category == "action" and L.PAGE_BOUND_BODY or L.PAGE_WOW_BODY)
+    local bodies = { action = L.PAGE_BOUND_BODY, empty = L.PAGE_EMPTY_BODY }
+    page.body:SetText(bodies[info.category] or L.PAGE_WOW_BODY)
   else
     page.icon:SetTexture("Interface\\PaperDoll\\UI-Backpack-EmptySlot")
     page.name:SetText(L.KEY_FREE)
@@ -139,8 +140,8 @@ end
 ---------------------------------------------------------------------------
 local function build()
   local layout = ns.Layouts[GrimorioDB.layout] or ns.Layouts.LATAM_TKL
-  local kbW = layout.width * 38
-  local kbH = layout.height * 38
+  local kbW = layout.width * ns.Keyboard.UNIT
+  local kbH = layout.height * ns.Keyboard.UNIT
 
   frame = CreateFrame("Frame", "GrimorioBookFrame", UIParent, "BackdropTemplate")
   frame:SetSize(PAD + kbW + PAD + 2 + PAD + RIGHT_W + PAD, TOP + kbH + BOTTOM)
@@ -235,7 +236,7 @@ function Book:Refresh()
   frame.langBtn:SetText(L.LANG_BUTTON)
   paintTabs()
   local counts = ns.Keyboard:Refresh(current.layer, current.prefix, current.selected and current.selected.spec.key)
-  frame.summary:SetText(L.SUMMARY:format(L["LAYER_" .. current.layer], counts.action, counts.wow, counts.free))
+  frame.summary:SetText(L.SUMMARY:format(L["LAYER_" .. current.layer], counts.action, counts.empty, counts.wow, counts.free))
   frame.legend:SetText(L.LEGEND)
   showPage()
 end
@@ -274,6 +275,7 @@ function Book:OnKeyEnter(btn)
   elseif btn.info then
     GameTooltip:AddLine(btn.info.text, 1, 0.82, 0)
     if btn.info.source then GameTooltip:AddLine(btn.info.source, 0.7, 0.7, 0.7) end
+    if btn.info.category == "empty" then GameTooltip:AddLine(L.TIP_EMPTY, 0.8, 0.6, 0.3, true) end
   else
     GameTooltip:AddLine(L.KEY_FREE, 0.6, 0.6, 0.6)
   end
