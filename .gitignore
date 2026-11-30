@@ -1,0 +1,15 @@
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Temp
+*.bak
+*.tmp
+*.log
+
+# Packaging output
+.release/
+*.zip
