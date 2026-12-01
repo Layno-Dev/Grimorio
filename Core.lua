@@ -58,6 +58,13 @@ function ns.Print(msg)
   print("|cffd4af37Grimorio|r: " .. tostring(msg))
 end
 
+-- Readable key name ("SHIFT-3" -> the client's own wording, e.g. "Mayús-3").
+function ns.KeyText(key)
+  if not key or key == "" then return "" end
+  local text = GetBindingText and GetBindingText(key)
+  return (text and text ~= "") and text or key
+end
+
 local function applyDefaults(db, defaults)
   for k, v in pairs(defaults) do
     if db[k] == nil then

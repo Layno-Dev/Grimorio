@@ -15,7 +15,7 @@ local LAYERS = {
   { id = "ALT",    prefix = "ALT-"   },
 }
 
-local PAD, RIGHT_W, TOP, BOTTOM = 26, 330, 96, 48
+local PAD, RIGHT_W, TOP, BOTTOM, EXTRA = 26, 360, 96, 48, 44 -- EXTRA: room for the picker list
 local frame, kbBox, page, tabs = nil, nil, nil, {}
 local current = { layer = "NORMAL", prefix = "", selected = nil }
 
@@ -64,7 +64,7 @@ local function paintTabs()
 end
 
 ---------------------------------------------------------------------------
--- Right page: details of the selected key
+-- Right page: selected key (compact header) + picker, or a welcome text
 ---------------------------------------------------------------------------
 local function buildPage(parent)
   page = CreateFrame("Frame", nil, parent)
@@ -76,64 +76,80 @@ local function buildPage(parent)
   page.heading:SetPoint("TOPLEFT", 4, 0)
 
   page.icon = page:CreateTexture(nil, "ARTWORK")
-  page.icon:SetSize(52, 52)
-  page.icon:SetPoint("TOPLEFT", 4, -34)
+  page.icon:SetSize(36, 36)
+  page.icon:SetPoint("TOPLEFT", 6, -28)
   page.iconBorder = page:CreateTexture(nil, "OVERLAY")
   page.iconBorder:SetTexture("Interface\\Buttons\\UI-Quickslot2")
-  page.iconBorder:SetPoint("TOPLEFT", page.icon, -14, 14)
-  page.iconBorder:SetPoint("BOTTOMRIGHT", page.icon, 14, -14)
+  page.iconBorder:SetPoint("TOPLEFT", page.icon, -10, 10)
+  page.iconBorder:SetPoint("BOTTOMRIGHT", page.icon, 10, -10)
 
   page.name = fontString(page, "GameFontHighlightLarge")
-  page.name:SetPoint("TOPLEFT", page.icon, "TOPRIGHT", 12, -4)
+  page.name:SetPoint("TOPLEFT", page.icon, "TOPRIGHT", 12, -1)
   page.name:SetPoint("RIGHT", page, "RIGHT", -4, 0)
   page.name:SetJustifyH("LEFT")
+  page.name:SetWordWrap(false)
 
-  page.source = fontString(page, "GameFontDisable")
-  page.source:SetPoint("TOPLEFT", page.name, "BOTTOMLEFT", 0, -6)
+  page.source = fontString(page, "GameFontDisableSmall")
+  page.source:SetPoint("TOPLEFT", page.name, "BOTTOMLEFT", 0, -4)
   page.source:SetPoint("RIGHT", page, "RIGHT", -4, 0)
   page.source:SetJustifyH("LEFT")
 
   page.body = fontString(page, "GameFontHighlight")
-  page.body:SetPoint("TOPLEFT", 4, -110)
+  page.body:SetPoint("TOPLEFT", 4, -84)
   page.body:SetPoint("RIGHT", page, "RIGHT", -4, 0)
   page.body:SetJustifyH("LEFT")
   page.body:SetSpacing(3)
 
-  page.soon = fontString(page, "GameFontNormalSmall")
-  page.soon:SetPoint("BOTTOMLEFT", 4, 6)
-  page.soon:SetPoint("RIGHT", page, "RIGHT", -4, 0)
-  page.soon:SetJustifyH("LEFT")
-  page.soon:SetTextColor(0.6, 0.5, 0.3)
+  local picker = ns.Picker:Create(page)
+  picker:SetPoint("TOPLEFT", 0, -76)
+  picker:SetPoint("BOTTOMRIGHT", 0, 0)
+  ns.Picker.onPick  = function(entry) Book:Assign(entry) end
+  ns.Picker.onClear = function() Book:Clear() end
 end
 
 local function showPage()
   local sel = current.selected
-  page.soon:SetText(L.PICKER_SOON)
   if not sel then
     page.heading:SetText(L.PAGE_WELCOME_TITLE)
     page.icon:SetTexture("Interface\\Icons\\INV_Misc_Book_09")
     page.name:SetText(L.PAGE_WELCOME_NAME)
     page.source:SetText("")
     page.body:SetText(L.PAGE_WELCOME_BODY)
+    page.body:Show()
+    ns.Picker:Hide()
     return
   end
 
-  local spec = sel.spec
-  page.heading:SetText(L.KEY_HEADING:format(ns.Keyboard.KeyTitle(current.layer, spec)))
+  page.body:Hide()
+  page.heading:SetText(L.KEY_HEADING:format(ns.Keyboard.KeyTitle(current.layer, sel.spec)))
   local info = sel.info
   if info then
     page.icon:SetTexture(info.icon or "Interface\\Icons\\INV_Misc_QuestionMark")
     page.name:SetText(info.text)
-    page.source:SetText(info.source or "")
-    local bodies = { action = L.PAGE_BOUND_BODY, empty = L.PAGE_EMPTY_BODY }
-    page.body:SetText(bodies[info.category] or L.PAGE_WOW_BODY)
+    page.source:SetText(info.category == "empty" and L.TIP_EMPTY or (info.source or ""))
   else
     page.icon:SetTexture("Interface\\PaperDoll\\UI-Backpack-EmptySlot")
     page.name:SetText(L.KEY_FREE)
-    page.source:SetText("")
-    page.body:SetText(L.PAGE_FREE_BODY)
+    page.source:SetText(L.PAGE_PICK_HINT)
   end
+  if ns.Picker:CurrentKey() == sel.full then ns.Picker:Redraw() else ns.Picker:Open(sel.full) end
 end
+
+---------------------------------------------------------------------------
+-- Confirmation dialog (Blizzard StaticPopup)
+---------------------------------------------------------------------------
+StaticPopupDialogs.GRIMORIO_CONFIRM = {
+  text = "%s",
+  button1 = YES,
+  button2 = NO,
+  OnAccept = function(_, data)
+    if ns.Binder:Bind(data.key, data.kind, data.value, data.label) == true then sound("IG_ABILITY_ICON_DROP") end
+  end,
+  timeout = 0,
+  whileDead = true,
+  hideOnEscape = true,
+  preferredIndex = 3,
+}
 
 ---------------------------------------------------------------------------
 -- Window
@@ -144,7 +160,7 @@ local function build()
   local kbH = layout.height * ns.Keyboard.UNIT
 
   frame = CreateFrame("Frame", "GrimorioBookFrame", UIParent, "BackdropTemplate")
-  frame:SetSize(PAD + kbW + PAD + 2 + PAD + RIGHT_W + PAD, TOP + kbH + BOTTOM)
+  frame:SetSize(PAD + kbW + PAD + 2 + PAD + RIGHT_W + PAD, TOP + kbH + EXTRA + BOTTOM)
   frame:SetPoint("CENTER")
   frame:SetFrameStrata("HIGH")
   frame:SetClampedToScreen(true)
@@ -260,6 +276,33 @@ function Book:OnKeyClick(btn)
   current.selected = (current.selected == btn) and nil or btn
   sound("IG_MAINMENU_OPTION_CHECKBOX_ON")
   self:Refresh()
+end
+
+-- Put a picker entry on the selected key. Asks first if the key already does something.
+function Book:Assign(entry)
+  local sel = current.selected
+  if not sel then return end
+  local key = sel.full
+  local newAction = ns.Binder.ActionString(entry.kind, entry.value)
+  if (GetBindingAction(key, true) or "") == newAction then return end
+
+  local data = { key = key, kind = entry.kind, value = entry.value, label = entry.name }
+  local info = sel.info
+  if info and info.category ~= "empty" then
+    local title = ns.Keyboard.KeyTitle(current.layer, sel.spec)
+    StaticPopup_Show("GRIMORIO_CONFIRM", L.CONFIRM_REPLACE:format(title, info.text, entry.name), nil, data)
+  elseif ns.Binder:Bind(data.key, data.kind, data.value, data.label) == true then
+    sound("IG_ABILITY_ICON_DROP")
+  end
+end
+
+-- Leave the selected key free (asks first).
+function Book:Clear()
+  local sel = current.selected
+  if not sel or not sel.info then return end
+  local title = ns.Keyboard.KeyTitle(current.layer, sel.spec)
+  StaticPopup_Show("GRIMORIO_CONFIRM", L.CONFIRM_CLEAR:format(title, sel.info.text), nil,
+    { key = sel.full, kind = "CLEAR" })
 end
 
 function Book:OnKeyEnter(btn)

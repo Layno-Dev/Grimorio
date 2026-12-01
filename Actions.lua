@@ -153,3 +153,6 @@ function Actions.Describe(action)
     source = L.SOURCE_WOW,
   }
 end
+
+Actions.BindingName  = bindingName
+Actions.FunctionIcon = functionIcon

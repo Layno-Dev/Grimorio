@@ -4,6 +4,15 @@ All notable changes to Grimorio are documented here. Format based on [Keep a Cha
 
 ## [Unreleased]
 ### Added
+- **Phase 1b: choose what goes on a key.** Click a key and the right page shows a picker with tabs (Spells, Items, Macros, Mounts, Game) and a search box. Click an entry to bind it.
+- Spells are bound by name without rank (always your best rank). Items list only usable ones (potions, food, hearthstone, trinkets). Mounts list favorites first.
+- Each entry shows if it's already on this key (✓) or on another key.
+- Confirmation before replacing a key that already does something; no prompt for free keys or empty bar slots. "Leave free" button to unbind.
+- Combat-safe: changes made in combat are queued and applied when combat ends.
+- Uses WoW's native bindings, so your keys keep working even without Grimorio.
+
+## [0.1.0-alpha.1] - 2026-11-30
+### Added
 - **The book** (`/grimorio`, or a key under *Key Bindings → AddOns*): a large black-and-gold window with your keyboard on the left page and key details on the right.
 - Latin American Spanish ISO TKL layout (88 keys, modeled on the Redragon Kumara K552), with key names verified in-game.
 - Every key shows what it does today: icon + name for action-bar slots, spells, items and macros (gold), game functions (blue), free keys (grey). Keys WoW can't detect (Scroll Lock, Pause) are greyed out.
