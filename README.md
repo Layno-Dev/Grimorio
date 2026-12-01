@@ -5,10 +5,12 @@
 
 ![WoW Version](https://img.shields.io/badge/WoW-Forever-f5c342?style=flat-square&logo=battle.net&logoColor=white)
 ![Interface](https://img.shields.io/badge/interface-16001-success?style=flat-square)
-![Status](https://img.shields.io/badge/status-in%20development-red?style=flat-square)
+![Release](https://img.shields.io/github/v/release/Layno-Dev/Grimorio?style=flat-square&color=d4af37)
 ![Language](https://img.shields.io/badge/language-Lua-00b4d8?style=flat-square)
 ![Locales](https://img.shields.io/badge/locales-EN%20%7C%20ES-blueviolet?style=flat-square)
 ![License](https://img.shields.io/badge/license-MIT-orange?style=flat-square)
+
+![Grimorio: your keyboard as a spellbook](docs/screenshot-book.png)
 
 ---
 
