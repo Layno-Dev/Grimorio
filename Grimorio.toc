@@ -1,0 +1,22 @@
+## Interface: 16001
+## Title: |cffd4af37Grimorio|r
+## Notes: Keyboard-first keybinding: click a key, pick what it does.
+## Notes-esMX: Atajos de teclado: haz clic en una tecla y elige qué hace.
+## Notes-esES: Atajos de teclado: haz clic en una tecla y elige qué hace.
+## Author: Layno-Dev
+## Version: 0.1.0
+## SavedVariables: GrimorioDB
+## IconTexture: Interface\Icons\INV_Misc_Book_09
+## X-License: MIT
+## X-Website: https://github.com/Layno-Dev/Grimorio
+
+Locales\enUS.lua
+Locales\esMX.lua
+Core.lua
+Layouts\LATAM_TKL.lua
+Actions.lua
+Keyboard.lua
+Binder.lua
+Picker.lua
+Book.lua
+Probe.lua
