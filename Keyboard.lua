@@ -57,24 +57,24 @@ local function createKey(parent, spec, x, y)
   })
   btn.spec = spec
 
+  -- Icon sits in the bottom-right corner so the key letter (top-left) stays readable.
   btn.icon = btn:CreateTexture(nil, "ARTWORK")
-  local s = math.min(w, h) - 12
+  local s = math.min(w, h) - 15
   btn.icon:SetSize(s, s)
-  btn.icon:SetPoint("CENTER", 0, -2)
+  btn.icon:SetPoint("BOTTOMRIGHT", -4, 4)
   btn.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
-  btn.icon:SetAlpha(0.9)
 
   btn.label = btn:CreateFontString(nil, "OVERLAY", "NumberFontNormal")
   btn.label:SetPoint("TOPLEFT", 4, -3)
   btn.label:SetText(spec.label)
 
   btn.text = btn:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-  btn.text:SetPoint("BOTTOMLEFT", 3, 3)
-  btn.text:SetPoint("BOTTOMRIGHT", -3, 3)
-  btn.text:SetJustifyH("CENTER")
+  btn.text:SetPoint("BOTTOMLEFT", 5, 5)
+  btn.text:SetPoint("BOTTOMRIGHT", -(s + 8), 5) -- leaves room for the icon
+  btn.text:SetJustifyH("LEFT")
   btn.text:SetWordWrap(false)
   btn.text:SetScale(0.85)
-  btn.showText = spec.w >= 1.5 -- 1-unit keys are too narrow: icon + color only, details on hover
+  btn.showText = spec.w >= 2 -- narrower keys: icon + color only, details on hover
 
   btn.selected = btn:CreateTexture(nil, "OVERLAY")
   btn.selected:SetPoint("TOPLEFT", -6, 6)
@@ -136,12 +136,11 @@ function Keyboard:Refresh(layer, prefix, selectedKey)
       if info then
         local state = info.category
         paint(btn, state)
-        if info.icon then
-          local game = state == "move" or state == "wow"
+        -- Only your actions get an icon; game functions stay a clean blue key
+        -- (their icon still shows on the right page).
+        local game = state == "move" or state == "wow"
+        if info.icon and not game then
           btn.icon:SetTexture(info.icon)
-          btn.icon:SetDesaturated(game)                       -- game functions: muted blue icon
-          if game then btn.icon:SetVertexColor(0.55, 0.7, 1) else btn.icon:SetVertexColor(1, 1, 1) end
-          btn.icon:SetAlpha(game and 0.6 or 0.95)
           btn.icon:Show()
         end
         if btn.showText then btn.text:SetText(info.text) end
