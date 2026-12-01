@@ -90,6 +90,7 @@ ns.locales.esMX = {
   TAB_MOUNTS      = "Monturas",
   TAB_GAME        = "Juego",
   LEAVE_FREE      = "Dejar libre",
+  SEARCH          = "Buscar",
   PICKER_CLICK    = "Clic: ponerlo en esta tecla",
   PICKER_POS      = "%d-%d de %d",
   PICKER_NO_MATCH = "Nada coincide con tu búsqueda.",

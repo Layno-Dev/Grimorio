@@ -90,6 +90,7 @@ ns.locales.enUS = {
   TAB_MOUNTS      = "Mounts",
   TAB_GAME        = "Game",
   LEAVE_FREE      = "Leave free",
+  SEARCH          = "Search",
   PICKER_CLICK    = "Click: put it on this key",
   PICKER_POS      = "%d-%d of %d",
   PICKER_NO_MATCH = "Nothing matches your search.",

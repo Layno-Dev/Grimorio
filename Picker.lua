@@ -307,10 +307,17 @@ function Picker:SetTab(id)
   drawRows()
 end
 
+-- Texts owned by the picker itself (redone on language change).
+local function setTexts()
+  box.clear:SetText(L.LEAVE_FREE)
+  -- SearchBoxTemplate shows the client's own "Search" word; use ours instead.
+  if box.search.Instructions then box.search.Instructions:SetText(L.SEARCH) end
+end
+
 -- Show the picker for a full key name ("SHIFT-E").
 function Picker:Open(fullKey)
   state.key = fullKey
-  box.clear:SetText(L.LEAVE_FREE)
+  setTexts()
   box.clear:SetEnabled((GetBindingAction(fullKey, true) or "") ~= "")
   box:Show()
   self:SetTab(state.tab) -- re-reads the data, so new spells/items show up
@@ -328,6 +335,7 @@ end
 -- Redraw after a binding changed (keeps tab, search and scroll position).
 function Picker:Redraw()
   if box and box:IsShown() then
+    setTexts()
     box.clear:SetEnabled((GetBindingAction(state.key, true) or "") ~= "")
     paintTabs(); drawRows()
   end
