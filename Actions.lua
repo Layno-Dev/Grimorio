@@ -61,6 +61,18 @@ local FUNC_PATTERNS = {
   { "^CHAT",                "INV_Letter_02" },
   { "^CAMERA",              "INV_Misc_Spyglass_03" },
 }
+-- "Featured" game functions also get their icon ON the key (muted blue), because
+-- they're worth spotting at a glance. Repetitive ones (movement, party targets,
+-- one key per bag, chat, camera) stay as plain blue keys to avoid visual noise.
+local FEATURED = {
+  JUMP = true, TOGGLEAUTORUN = true, SITORSTAND = true, TOGGLESHEATH = true,
+  ATTACKTARGET = true, TOGGLEAUTOATTACK = true, TARGETNEARESTENEMY = true, INTERACTTARGET = true,
+  TOGGLEWORLDMAP = true, TOGGLEBACKPACK = true, OPENALLBAGS = true,
+  TOGGLESPELLBOOK = true, TOGGLETALENTS = true, TOGGLEQUESTLOG = true, TOGGLECHARACTER0 = true,
+  TOGGLESOCIAL = true, TOGGLEGUILDTAB = true, TOGGLEPROFESSIONBOOK = true, TOGGLEGROUPFINDER = true,
+  SCREENSHOT = true, TOGGLEGAMEMENU = true,
+}
+
 local function functionIcon(action)
   local name = FUNC_ICONS[action]
   if not name then
@@ -137,6 +149,7 @@ function Actions.Describe(action)
     category = MOVEMENT[action] and "move" or "wow",
     text = bindingName(action),
     icon = functionIcon(action),
+    featured = FEATURED[action] or nil,
     source = L.SOURCE_WOW,
   }
 end

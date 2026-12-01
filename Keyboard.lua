@@ -57,20 +57,38 @@ local function createKey(parent, spec, x, y)
   })
   btn.spec = spec
 
-  -- Icon sits in the bottom-right corner so the key letter (top-left) stays readable.
+  -- Icon fills the whole key, like an action button. On non-square keys the
+  -- texture is cropped (not stretched) so it keeps its proportions.
   btn.icon = btn:CreateTexture(nil, "ARTWORK")
-  local s = math.min(w, h) - 15
-  btn.icon:SetSize(s, s)
-  btn.icon:SetPoint("BOTTOMRIGHT", -4, 4)
-  btn.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+  btn.icon:SetPoint("TOPLEFT", 3, -3)
+  btn.icon:SetPoint("BOTTOMRIGHT", -3, 3)
+  local aw, ah = w - 6, h - 6
+  local l, r, t, b = 0.08, 0.92, 0.08, 0.92
+  if aw > ah then
+    local half = 0.42 * ah / aw
+    t, b = 0.5 - half, 0.5 + half
+  elseif ah > aw then
+    local half = 0.42 * aw / ah
+    l, r = 0.5 - half, 0.5 + half
+  end
+  btn.icon:SetTexCoord(l, r, t, b)
+
+  -- Dark fade behind the key letter so it stays readable over any icon
+  btn.shade = btn:CreateTexture(nil, "ARTWORK", nil, 1)
+  btn.shade:SetPoint("TOPLEFT", 3, -3)
+  btn.shade:SetPoint("TOPRIGHT", -3, -3)
+  btn.shade:SetHeight(math.min(18, ah * 0.55))
+  btn.shade:SetColorTexture(1, 1, 1, 1)
+  btn.shade:SetGradient("VERTICAL", CreateColor(0, 0, 0, 0), CreateColor(0, 0, 0, 0.75))
+  btn.shade:Hide()
 
   btn.label = btn:CreateFontString(nil, "OVERLAY", "NumberFontNormal")
   btn.label:SetPoint("TOPLEFT", 4, -3)
   btn.label:SetText(spec.label)
 
-  btn.text = btn:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+  btn.text = btn:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmallOutline")
   btn.text:SetPoint("BOTTOMLEFT", 5, 5)
-  btn.text:SetPoint("BOTTOMRIGHT", -(s + 8), 5) -- leaves room for the icon
+  btn.text:SetPoint("BOTTOMRIGHT", -5, 5)
   btn.text:SetJustifyH("LEFT")
   btn.text:SetWordWrap(false)
   btn.text:SetScale(0.85)
@@ -120,6 +138,7 @@ function Keyboard:Refresh(layer, prefix, selectedKey)
   for _, btn in ipairs(self.keys) do
     local spec = btn.spec
     btn.icon:Hide()
+    btn.shade:Hide()
     btn.text:SetText("")
     btn.selected:SetShown(spec.key == selectedKey)
     btn.label:SetTextColor(1, 0.82, 0)
@@ -136,12 +155,16 @@ function Keyboard:Refresh(layer, prefix, selectedKey)
       if info then
         local state = info.category
         paint(btn, state)
-        -- Only your actions get an icon; game functions stay a clean blue key
-        -- (their icon still shows on the right page).
+        -- Your actions: full-color icon. Featured game functions: muted blue icon.
+        -- Other game functions: plain blue key (icon still on the right page).
         local game = state == "move" or state == "wow"
-        if info.icon and not game then
+        if info.icon and (not game or info.featured) then
           btn.icon:SetTexture(info.icon)
+          btn.icon:SetDesaturated(game)
+          if game then btn.icon:SetVertexColor(0.5, 0.65, 1) else btn.icon:SetVertexColor(1, 1, 1) end
+          btn.icon:SetAlpha(game and 0.45 or 1)
           btn.icon:Show()
+          btn.shade:Show()
         end
         if btn.showText then btn.text:SetText(info.text) end
         local bucket = (state == "move" or state == "wow") and "wow" or state
