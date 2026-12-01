@@ -57,19 +57,29 @@ local function createKey(parent, spec, x, y)
   })
   btn.spec = spec
 
-  -- Icon fills the whole key, like an action button. On non-square keys the
-  -- texture is cropped (not stretched) so it keeps its proportions.
+  -- Icon placement depends on the key's shape:
+  --  * near-square keys (most of them): the icon fills the key, lightly cropped
+  --  * long keys (Space, Shift, Backspace, Enter...): a square icon instead, so it
+  --    never turns into a thin zoomed-in strip. Wide keys put it on the right
+  --    (the action name goes on the left); tall keys center it.
   btn.icon = btn:CreateTexture(nil, "ARTWORK")
-  btn.icon:SetPoint("TOPLEFT", 3, -3)
-  btn.icon:SetPoint("BOTTOMRIGHT", -3, 3)
   local aw, ah = w - 6, h - 6
+  local ratio = aw / ah
   local l, r, t, b = 0.08, 0.92, 0.08, 0.92
-  if aw > ah then
-    local half = 0.42 * ah / aw
-    t, b = 0.5 - half, 0.5 + half
-  elseif ah > aw then
-    local half = 0.42 * aw / ah
-    l, r = 0.5 - half, 0.5 + half
+  if ratio >= 0.75 and ratio <= 1.4 then
+    btn.icon:SetPoint("TOPLEFT", 3, -3)
+    btn.icon:SetPoint("BOTTOMRIGHT", -3, 3)
+    if ratio > 1 then
+      local half = 0.42 / ratio; t, b = 0.5 - half, 0.5 + half
+    elseif ratio < 1 then
+      local half = 0.42 * ratio; l, r = 0.5 - half, 0.5 + half
+    end
+  elseif ratio > 1.4 then
+    btn.icon:SetSize(ah, ah)
+    btn.icon:SetPoint("RIGHT", -3, 0)
+  else
+    btn.icon:SetSize(aw, aw)
+    btn.icon:SetPoint("CENTER", 0, -6)
   end
   btn.icon:SetTexCoord(l, r, t, b)
 
@@ -88,7 +98,7 @@ local function createKey(parent, spec, x, y)
 
   btn.text = btn:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmallOutline")
   btn.text:SetPoint("BOTTOMLEFT", 5, 5)
-  btn.text:SetPoint("BOTTOMRIGHT", -5, 5)
+  btn.text:SetPoint("BOTTOMRIGHT", -(ratio > 1.4 and ah + 8 or 5), 5) -- don't run under a side icon
   btn.text:SetJustifyH("LEFT")
   btn.text:SetWordWrap(false)
   btn.text:SetScale(0.85)
