@@ -1,0 +1,3 @@
+# Files left out of release packages (git archive)
+.gitignore export-ignore
+.gitattributes export-ignore

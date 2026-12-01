@@ -4,7 +4,7 @@
 ## Notes-esMX: Atajos de teclado: haz clic en una tecla y elige qué hace.
 ## Notes-esES: Atajos de teclado: haz clic en una tecla y elige qué hace.
 ## Author: Layno-Dev
-## Version: 0.1.0-beta
+## Version: 0.1.0
 ## SavedVariables: GrimorioDB
 ## IconTexture: Interface\Icons\INV_Misc_Book_09
 ## X-License: MIT

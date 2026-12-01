@@ -3,6 +3,10 @@
 All notable changes to Grimorio are documented here. Format based on [Keep a Changelog](https://keepachangelog.com/), versions follow [SemVer](https://semver.org/).
 
 ## [Unreleased]
+
+## [0.1.0] - 2026-11-30
+First playable release: Phase 1 complete.
+
 ### Added
 - **Phase 1b: choose what goes on a key.** Click a key and the right page shows a picker with tabs (Spells, Items, Macros, Mounts, Game) and a search box. Click an entry to bind it.
 - Spells are bound by name without rank (always your best rank). Items list only usable ones (potions, food, hearthstone, trinkets). Mounts list favorites first.
@@ -10,6 +14,9 @@ All notable changes to Grimorio are documented here. Format based on [Keep a Cha
 - Confirmation before replacing a key that already does something; no prompt for free keys or empty bar slots. "Leave free" button to unbind.
 - Combat-safe: changes made in combat are queued and applied when combat ends.
 - Uses WoW's native bindings, so your keys keep working even without Grimorio.
+
+### Fixed
+- "Leave free" button and search box placeholder now follow the addon language.
 
 ## [0.1.0-alpha.1] - 2026-11-30
 ### Added
